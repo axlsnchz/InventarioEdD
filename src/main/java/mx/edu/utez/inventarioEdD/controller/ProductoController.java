@@ -2,7 +2,7 @@ package mx.edu.utez.inventarioEdD.controller;
 
 import jakarta.validation.Valid;
 import mx.edu.utez.inventarioEdD.model.Producto;
-import mx.edu.utez.inventarioEdD.service.MyService;
+import mx.edu.utez.inventarioEdD.service.ProductoService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -14,11 +14,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import java.util.List;
 
 @Controller
-public class MyController {
+public class ProductoController {
 
-    private final MyService service;
+    private final ProductoService service;
 
-    public MyController(MyService service) {
+    public ProductoController(ProductoService service) {
         this.service = service;
     }
 

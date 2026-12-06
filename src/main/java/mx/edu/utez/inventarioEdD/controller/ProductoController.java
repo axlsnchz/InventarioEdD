@@ -80,4 +80,33 @@ public class ProductoController {
         m.addAttribute("p", p);
         return "detalle";
     }
+
+    @GetMapping("/productos/{id}/editar")
+    public String editarForm(@PathVariable Long id, Model m) {
+        Producto p = service.buscarPorId(id);
+        if (p == null) return "redirect:/productos";
+        m.addAttribute("producto", p);
+        return "formulario";
+    }
+
+    @PostMapping("/productos/{id}/editar")
+    public String editar(@PathVariable Long id, @Valid @ModelAttribute("producto") Producto producto, BindingResult br) {
+        producto.setId(id);   // el id viene de la ruta
+        if (service.skuRepetido(producto.getCodigoSku(), id)) {
+            br.rejectValue("codigoSku", "dup", "Escribe un código que no esté repetido.");
+        }
+        if (br.hasErrors()) return "formulario";
+
+        service.editar(id, producto);
+        return "redirect:/productos";
+    }
+
+    @PostMapping("/productos/{id}/eliminar")
+    public String eliminar(@PathVariable Long id) {
+        service.eliminar(id);
+        return "redirect:/productos";
+    }
+
+
+
 }

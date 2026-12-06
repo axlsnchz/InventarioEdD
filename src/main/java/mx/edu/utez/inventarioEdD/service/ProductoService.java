@@ -48,7 +48,6 @@ public class ProductoService {
         original.setCategoria(datos.getCategoria());
         original.setDescripcion(datos.getDescripcion());
         original.setPrecio(datos.getPrecio());
-        original.setImagenUrl(datos.getImagenUrl());
         original.setStockActual(datos.getStockActual());
         original.setStockMinimo(datos.getStockMinimo());
 
@@ -82,7 +81,7 @@ public class ProductoService {
             return false;
         }
 
-        Producto encontrado = inventario.buscarPorSku(sku);
+        Producto encontrado = inventario.buscarPorSku(sku.trim());
         if (encontrado == null) {
             return false;
         }

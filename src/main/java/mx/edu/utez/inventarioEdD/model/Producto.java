@@ -38,9 +38,6 @@ public class Producto {
     @Column(nullable = false)
     private Double precio;
 
-    @Column(name = "imagen_url", length = 300)
-    private String imagenUrl;
-
     @NotNull(message = "El stock actual es obligatorio")
     @Min(value = 0, message = "El stock no puede ser negativo")
     @Column(name = "stock_actual", nullable = false)

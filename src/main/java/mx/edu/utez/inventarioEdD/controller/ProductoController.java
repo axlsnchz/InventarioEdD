@@ -10,7 +10,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Controller
@@ -25,7 +27,8 @@ public class ProductoController {
 
     @GetMapping("/")
     public String inicio(Model m) {
-        List<Producto> todos = service.listar();
+        // service.listar() devuelve un arreglo; se convierte a lista para usar los streams
+        List<Producto> todos = Arrays.asList(service.listar());
         List<Producto> bajos = todos.stream().filter(p -> !p.getClaseEstado().equals("ok")).toList();
         double valor = todos.stream().mapToDouble(Producto::getValorEnInventario).sum();
 
@@ -38,10 +41,22 @@ public class ProductoController {
     }
 
     @GetMapping("/productos")
-    public String listar(Model m) {
-        List<Producto> productos = service.listar();
+    public String listar(@RequestParam(required = false) String sku, Model m) {
+        Producto[] productos;
+
+        if (sku == null || sku.isBlank()) {
+            productos = service.listar();
+        } else {
+            Producto encontrado = service.buscarPorSku(sku.trim());
+            if (encontrado == null) {
+                productos = new Producto[0];
+            } else {
+                productos = new Producto[]{encontrado};
+            }
+        }
+
         m.addAttribute("productos", productos);
-        m.addAttribute("total", productos.size());
+        m.addAttribute("total", productos.length);
         return "productos";
     }
 
@@ -53,7 +68,7 @@ public class ProductoController {
 
     @PostMapping("/productos")
     public String guardar(@Valid @ModelAttribute("producto") Producto producto, BindingResult br) {
-        if (service.skuRepetido(producto.getCodigoSku())) {
+        if (service.skuRepetido(producto.getCodigoSku(), null)) {
             br.rejectValue("codigoSku", "dup", "Escribe un código que no esté repetido.");
         }
         if (br.hasErrors()) return "formulario";
@@ -70,5 +85,3 @@ public class ProductoController {
         return "detalle";
     }
 }
-
-

@@ -12,9 +12,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.Arrays;
-import java.util.List;
-
 @Controller
 public class ProductoController {
 
@@ -24,19 +21,18 @@ public class ProductoController {
         this.service = service;
     }
 
-
     @GetMapping("/")
     public String inicio(Model m) {
-        // service.listar() devuelve un arreglo; se convierte a lista para usar los streams
-        List<Producto> todos = Arrays.asList(service.listar());
-        List<Producto> bajos = todos.stream().filter(p -> !p.getClaseEstado().equals("ok")).toList();
-        double valor = todos.stream().mapToDouble(Producto::getValorEnInventario).sum();
+        // Obtenemos total, valor total (calculado por recursividad) y recientes (desde la pila)
+        int total = service.total();
+        double valor = service.valorTotal();
+        Producto[] recientes = service.recientes();
 
+        // Atributos requeridos por el contrato para index.html
+        m.addAttribute("totalProductos", total);
         m.addAttribute("valorTotal", valor);
-        m.addAttribute("totalProductos", todos.size());
-        m.addAttribute("totalBajos", bajos.size());
-        m.addAttribute("reposicion", bajos);
-        m.addAttribute("recientes", todos.stream().skip(Math.max(0, todos.size() - 5)).toList());
+        m.addAttribute("recientes", recientes);
+
         return "index";
     }
 

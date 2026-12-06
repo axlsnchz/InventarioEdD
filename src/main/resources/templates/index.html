@@ -37,10 +37,6 @@
                             <div class="num" id="kTotal" th:text="${totalProductos}">0</div>
                             <p class="muted" style="margin-top:6px">Productos registrados</p>
                         </div>
-                        <div class="panel">
-                            <div class="num" id="kBajo" th:text="${totalBajos}">0</div>
-                            <p class="muted" style="margin-top:6px">Con stock bajo o agotados</p>
-                        </div>
                     </div>
                 </div>
                 <div class="shortcuts">
@@ -50,19 +46,7 @@
             </div>
 
             <aside class="side">
-                <h2>Necesitan reposición</h2>
-                <ul class="list" id="listBajo">
-                    <li th:each="p : ${reposicion}">
-                        <div class="thumb" th:text="${p.inicial}">L</div>
-                        <div class="grow">
-                            <b th:text="${p.nombre}">Producto</b>
-                            <span th:text="${p.stockActual} + ' en stock · mínimo ' + ${p.stockMinimo}">6 en stock</span>
-                        </div>
-                        <a class="link" th:href="@{/productos/{id}(id=${p.id})}" href="#">Ver</a>
-                    </li>
-                </ul>
-
-                <h2 style="margin-top:32px">Agregados recientemente</h2>
+                <h2>Agregados recientemente</h2>
                 <ul class="list" id="listReciente">
                     <li th:each="p : ${recientes}">
                         <div class="thumb" th:text="${p.inicial}">M</div>

@@ -23,10 +23,11 @@
     <section id="v-formulario">
         <div class="formgrid">
             <div>
-                <h1 id="formTitulo">Nuevo producto</h1>
-                <p class="muted" id="formSub">Completa los datos básicos. Podrás editarlos después.</p>
+                <h1 id="formTitulo" th:text="${producto.id == null} ? 'Nuevo producto' : 'Editar producto'">Nuevo producto</h1>
+                <p class="muted" id="formSub" th:text="${producto.id == null} ? 'Completa los datos básicos. Podrás editarlos después.' : 'Modifica los datos y guarda los cambios.'">Completa los datos básicos. Podrás editarlos después.</p>
 
-                <form class="panel" id="form" th:action="@{/productos}" th:object="${producto}" method="post" novalidate>
+                <form class="panel" id="form" th:action="${producto.id == null} ? @{/productos} : @{/productos/{id}/editar(id=${producto.id})}" th:object="${producto}" method="post" novalidate>
+                    <input type="hidden" th:field="*{id}">
                     <div class="row2">
                         <div class="field" data-f="sku">
                             <label for="sku">Código (SKU)</label>
@@ -35,10 +36,7 @@
                         </div>
                         <div class="field" data-f="categoria">
                             <label for="categoria">Categoría</label>
-                            <input id="categoria" th:field="*{categoria}" type="text" list="cats">
-                            <datalist id="cats">
-                                <!-- Categorías dinámicas -->
-                            </datalist>
+                            <input id="categoria" th:field="*{categoria}" type="text">
                             <div class="err" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}"></div>
                         </div>
                     </div>
@@ -83,28 +81,13 @@
                         </div>
                     </div>
 
-                    <div class="err" th:if="${#fields.hasErrors('stockMinimo')}" th:errors="*{stockMinimo}"></div>
-
                     <div class="actions">
-                        <button class="btn" type="submit">Guardar producto</button>
+                        <button class="btn" type="submit" th:text="${producto.id == null} ? 'Guardar producto' : 'Guardar cambios'">Guardar producto</button>
                         <a class="btn ghost" th:href="@{/productos}">Cancelar</a>
                     </div>
 
                 </form>
             </div>
-
-            <aside class="preview">
-                <h2>Así se verá</h2>
-                <div class="card">
-                    <div class="thumb" id="pvThumb">?</div>
-                    <h3 id="pvNombre" style="font-size:20px">Nombre del producto</h3>
-                    <p class="muted" id="pvCat" style="margin-bottom:12px">Categoría</p>
-                    <div style="display:flex;justify-content:space-between;align-items:center">
-                        <b id="pvPrecio">$0.00</b>
-                        <span class="tag ok" id="pvEstado">Disponible</span>
-                    </div>
-                </div>
-            </aside>
         </div>
     </section>
 </main>

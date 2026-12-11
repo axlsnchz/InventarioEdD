@@ -92,7 +92,8 @@ public class Inventario {
         return arr;
     }
 
-    // La búsqueda binaria necesita el arreglo ordenado con el mismo criterio que la burbuja
+    // La búsqueda binaria necesita el arreglo ordenado con el mismo criterio que la
+    // burbuja
     public Producto buscarPorSku(String sku) {
         Producto[] arr = listarOrdenado();
         int pos = BusquedaBinaria.buscar(arr, sku);

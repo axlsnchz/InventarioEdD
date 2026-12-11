@@ -41,7 +41,6 @@ public class ListaEnlazada<T> {
         return actual.dato;
     }
 
-
     public boolean reemplazar(int posicion, T nuevo) {
         if (posicion < 0 || posicion >= tamano) {
             return false;

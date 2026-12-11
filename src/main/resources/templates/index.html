@@ -1,66 +1,99 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Inventario</title>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" th:href="@{/styles.css}" href="../static/styles.css">
 </head>
+
 <body>
 
-<header>
-    <div class="bar">
-        <a class="brand" th:href="@{/}" href="#">Inventario</a>
-        <nav>
-            <a class="on" th:href="@{/}" href="#">Inicio</a>
-            <a th:href="@{/productos}" href="#">Productos</a>
-            <a th:href="@{/productos/nuevo}" href="#">Nuevo producto</a>
-        </nav>
-    </div>
-</header>
-
-<main>
-    <section id="v-dashboard">
-        <div class="dash">
-            <div>
-                <h1>Así está tu inventario hoy</h1>
-                <p class="muted lead">Un vistazo a lo que tienes en existencia y a lo que necesita atención.</p>
-                <div class="big">
-                    <div class="panel tint">
-                        <div class="num" id="kValor"
-                             th:text="'$' + ${#numbers.formatDecimal(valorTotal,1,'COMMA',2,'POINT')}">$0.00</div>
-                        <p class="muted" style="margin-top:8px">Valor total del inventario</p>
-                    </div>
-                    <div class="stack">
-                        <div class="panel">
-                            <div class="num" id="kTotal" th:text="${totalProductos}">0</div>
-                            <p class="muted" style="margin-top:6px">Productos registrados</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="shortcuts">
-                    <a class="btn" th:href="@{/productos/nuevo}" href="#">Agregar producto</a>
-                    <a class="btn ghost" th:href="@{/productos}" href="#">Ver todos los productos</a>
-                </div>
-            </div>
-
-            <aside class="side">
-                <h2>Agregados recientemente</h2>
-                <ul class="list" id="listReciente">
-                    <li th:each="p : ${recientes}">
-                        <div class="thumb" th:text="${p.inicial}">M</div>
-                        <div class="grow">
-                            <b th:text="${p.nombre}">Producto</b>
-                            <span th:text="${p.categoria}">Categoría</span>
-                        </div>
-                        <a class="link" th:href="@{/productos/{id}(id=${p.id})}" href="#">Ver</a>
-                    </li>
-                </ul>
-            </aside>
+    <header>
+        <div class="bar">
+            <a class="brand"
+                th:href="${session.usuario != null and session.usuario.rol == 'ADMIN'} ? @{/admin/cuentas} : @{/}"
+                th:text="${session.usuario != null and session.usuario.rol == 'ADMIN'} ? 'Administrador' : 'Dueño del inventario'"
+                href="#">Inventario</a>
+            <nav th:if="${session.usuario != null and session.usuario.rol == 'ADMIN'}">
+                <a th:href="@{/admin/cuentas}" href="#">Cuentas</a>
+            </nav>
+            <nav th:if="${session.usuario != null and session.usuario.rol == 'DUENO'}">
+                <a class="on" th:href="@{/}" href="#">Inicio</a>
+                <a th:href="@{/productos}" href="#">Productos</a>
+                <a th:href="@{/entradas}" href="#">Entradas</a>
+                <a th:href="@{/salidas}" href="#">Salidas</a>
+            </nav>
+            <nav th:if="${session.usuario != null}">
+                <span style="padding:8px 10px" th:text="${session.usuario.nombreCompleto}"></span>
+                <a id="btnSalir" style="color:var(--bad)" href="#">Cerrar sesión</a>
+            </nav>
         </div>
-    </section>
-</main>
+    </header>
 
+    <main>
+        <section id="v-dashboard">
+            <div class="dash">
+                <div>
+                    <h1 th:text="'Hola, ' + ${session.usuario.nombreCompleto}">Hola</h1>
+                    <p class="muted lead">Así está tu inventario hoy. Un vistazo a lo que tienes en existencia y a lo
+                        que necesita atención.</p>
+                    <div class="big">
+                        <div class="panel tint">
+                            <div class="num" id="kValor"
+                                th:text="'$' + ${#numbers.formatDecimal(valorTotal,1,'COMMA',2,'POINT')}">$0.00</div>
+                            <p class="muted" style="margin-top:8px">Valor total del inventario</p>
+                        </div>
+                        <div class="stack">
+                            <div class="panel">
+                                <div class="num" id="kTotal" th:text="${totalProductos}">0</div>
+                                <p class="muted" style="margin-top:6px">Productos registrados</p>
+                            </div>
+                            <div class="panel">
+                                <div class="num" th:text="${stockBajo}">0</div>
+                                <p class="muted" style="margin-top:6px">Stock bajo</p>
+                            </div>
+                            <div class="panel">
+                                <div class="num" th:text="${agotados}">0</div>
+                                <p class="muted" style="margin-top:6px">Agotados</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="side">
+                    <h2>Agregados recientemente</h2>
+                    <ul class="list" id="listReciente">
+                        <li th:each="p : ${recientes}">
+                            <div class="thumb" th:text="${p.inicial}">M</div>
+                            <div class="grow">
+                                <b th:text="${p.nombre}">Producto</b>
+                                <span th:text="${p.categoria}">Categoría</span>
+                            </div>
+                            <a class="link" th:href="@{/productos/{id}(id=${p.id})}" href="#">Ver</a>
+                        </li>
+                    </ul>
+                </aside>
+            </div>
+        </section>
+    </main>
+
+    <dialog id="confirmarSalir">
+        <p>¿Seguro que quieres cerrar sesión?</p>
+        <div class="actions">
+            <button class="btn ghost" id="cancelarSalir" type="button">Cancelar</button>
+            <a class="btn danger" th:href="@{/logout}">Cerrar sesión</a>
+        </div>
+    </dialog>
+    <script>
+        const dialogoSalir = document.getElementById('confirmarSalir');
+        document.getElementById('btnSalir').onclick = e => { e.preventDefault(); dialogoSalir.showModal(); };
+        document.getElementById('cancelarSalir').onclick = () => dialogoSalir.close();
+    </script>
 </body>
+
 </html>

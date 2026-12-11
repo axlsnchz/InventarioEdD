@@ -1,77 +1,125 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Inventario</title>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/styles.css}" href="../static/styles.css"></head>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/styles.css}" href="../static/styles.css">
+</head>
+
 <body>
-<header>
-    <div class="bar">
-        <a class="brand" th:href="@{/}" href="#">Inventario</a>
-        <nav>
-            <a th:href="@{/}" href="#">Inicio</a>
-            <a th:href="@{/productos}" href="#">Productos</a>
-            <a class="on" th:href="@{/productos/nuevo}" href="#">Nuevo producto</a>
-        </nav>
-    </div>
-</header>
-<main>
-    <section id="v-formulario">
-        <div class="formgrid">
-            <div>
-                <h1 id="formTitulo" th:text="${producto.id == null} ? 'Nuevo producto' : 'Editar producto'">Nuevo producto</h1>
-                <p class="muted" id="formSub" th:text="${producto.id == null} ? 'Completa los datos básicos. Podrás editarlos después.' : 'Modifica los datos y guarda los cambios.'">Completa los datos básicos. Podrás editarlos después.</p>
-                <form class="panel" id="form" th:action="${producto.id == null} ? @{/productos} : @{/productos/{id}/editar(id=${producto.id})}" th:object="${producto}" method="post" novalidate>
-                    <input type="hidden" th:field="*{id}">
-                    <div class="row2">
-                        <div class="field" data-f="sku" th:classappend="${#fields.hasErrors('codigoSku')} ? 'bad'">
-                            <label for="sku">Código (SKU)</label>
-                            <input id="sku" th:field="*{codigoSku}" type="text">
-                            <div class="err" th:if="${#fields.hasErrors('codigoSku')}" th:errors="*{codigoSku}"></div>
-                        </div>
-                        <div class="field" data-f="categoria" th:classappend="${#fields.hasErrors('categoria')} ? 'bad'">
-                            <label for="categoria">Categoría</label>
-                            <input id="categoria" th:field="*{categoria}" type="text">
-                            <div class="err" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}"></div>
-                        </div>
-                    </div>
-                    <div class="field" data-f="nombre" th:classappend="${#fields.hasErrors('nombre')} ? 'bad'">
-                        <label for="nombre">Nombre</label>
-                        <input id="nombre" th:field="*{nombre}" type="text">
-                        <div class="err" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
-                    </div>
-                    <div class="field">
-                        <label for="descripcion">Descripción</label>
-                        <textarea id="descripcion" th:field="*{descripcion}" rows="3" placeholder="Opcional"></textarea>
-                    </div>
-                    <div class="row2">
-                        <div class="field" data-f="precio" th:classappend="${#fields.hasErrors('precio')} ? 'bad'">
-                            <label for="precio">Precio (MXN)</label>
-                            <input id="precio" th:field="*{precio}" type="number" step="0.01" min="0">
-                            <div class="err" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}"></div>
-                        </div>
-                        <div class="field" data-f="stock" th:classappend="${#fields.hasErrors('stockActual')} ? 'bad'">
-                            <label for="stock">Stock actual</label>
-                            <input id="stock" th:field="*{stockActual}" type="number" min="0" step="1">
-                            <div class="err" th:if="${#fields.hasErrors('stockActual')}" th:errors="*{stockActual}"></div>
-                        </div>
-                    </div>
-                    <div class="field" data-f="minimo" th:classappend="${#fields.hasErrors('stockMinimo')} ? 'bad'">
-                        <label for="minimo">Stock mínimo</label>
-                        <input id="minimo" th:field="*{stockMinimo}" type="number" min="0" step="1">
-                        <small>Avisamos cuando baje de aquí.</small>
-                        <div class="err" th:if="${#fields.hasErrors('stockMinimo')}" th:errors="*{stockMinimo}"></div>
-                    </div>
-                    <div class="actions">
-                        <button class="btn" type="submit" th:text="${producto.id == null} ? 'Guardar producto' : 'Guardar cambios'">Guardar producto</button>
-                        <a class="btn ghost" th:href="@{/productos}">Cancelar</a>
-                    </div>
-                </form>
-            </div>
+    <header>
+        <div class="bar">
+            <a class="brand"
+                th:href="${session.usuario != null and session.usuario.rol == 'ADMIN'} ? @{/admin/cuentas} : @{/}"
+                th:text="${session.usuario != null and session.usuario.rol == 'ADMIN'} ? 'Administrador' : 'Dueño del inventario'"
+                href="#">Inventario</a>
+            <nav th:if="${session.usuario != null and session.usuario.rol == 'ADMIN'}">
+                <a th:href="@{/admin/cuentas}" href="#">Cuentas</a>
+            </nav>
+            <nav th:if="${session.usuario != null and session.usuario.rol == 'DUENO'}">
+                <a th:href="@{/}" href="#">Inicio</a>
+                <a class="on" th:href="@{/productos}" href="#">Productos</a>
+                <a th:href="@{/entradas}" href="#">Entradas</a>
+                <a th:href="@{/salidas}" href="#">Salidas</a>
+            </nav>
+            <nav th:if="${session.usuario != null}">
+                <span style="padding:8px 10px" th:text="${session.usuario.nombreCompleto}"></span>
+                <a id="btnSalir" style="color:var(--bad)" href="#">Cerrar sesión</a>
+            </nav>
         </div>
-    </section>
-</main>
+    </header>
+    <main>
+        <section id="v-formulario">
+            <div class="formgrid">
+                <div>
+                    <h1 id="formTitulo" th:text="${producto.id == null} ? 'Nuevo producto' : 'Editar producto'">Nuevo
+                        producto</h1>
+                    <p class="muted" id="formSub"
+                        th:text="${producto.id == null} ? 'Completa los datos básicos. Podrás editarlos después.' : 'Modifica los datos y guarda los cambios.'">
+                        Completa los datos básicos. Podrás editarlos después.</p>
+                    <form class="panel" id="form"
+                        th:action="${producto.id == null} ? @{/productos} : @{/productos/{id}/editar(id=${producto.id})}"
+                        th:object="${producto}" method="post" novalidate>
+                        <input type="hidden" th:field="*{id}">
+                        <div class="row2">
+                            <div class="field" data-f="sku" th:classappend="${#fields.hasErrors('codigoSku')} ? 'bad'">
+                                <label for="sku">Código (SKU)</label>
+                                <input id="sku" th:field="*{codigoSku}" type="text">
+                                <div class="err" th:if="${#fields.hasErrors('codigoSku')}" th:errors="*{codigoSku}">
+                                </div>
+                            </div>
+                            <div class="field" data-f="categoria"
+                                th:classappend="${#fields.hasErrors('categoria')} ? 'bad'">
+                                <label for="categoria">Categoría</label>
+                                <input id="categoria" th:field="*{categoria}" type="text">
+                                <div class="err" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="field" data-f="nombre" th:classappend="${#fields.hasErrors('nombre')} ? 'bad'">
+                            <label for="nombre">Nombre</label>
+                            <input id="nombre" th:field="*{nombre}" type="text">
+                            <div class="err" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                        </div>
+                        <div class="field" th:classappend="${#fields.hasErrors('descripcion')} ? 'bad'">
+                            <label for="descripcion">Descripción</label>
+                            <textarea id="descripcion" th:field="*{descripcion}" rows="3"
+                                placeholder="Opcional"></textarea>
+                            <div class="err" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}">
+                            </div>
+                        </div>
+                        <div class="row2">
+                            <div class="field" data-f="precio" th:classappend="${#fields.hasErrors('precio')} ? 'bad'">
+                                <label for="precio">Precio (MXN)</label>
+                                <input id="precio" th:field="*{precio}" type="number" step="0.01" min="0">
+                                <div class="err" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}"></div>
+                            </div>
+                            <div class="field" data-f="stock"
+                                th:classappend="${#fields.hasErrors('stockActual')} ? 'bad'">
+                                <label for="stock">Stock actual</label>
+                                <input id="stock" th:field="*{stockActual}" type="number" min="0" step="1"
+                                    th:readonly="${producto.id != null}">
+                                <small th:if="${producto.id != null}">El stock se modifica desde Entradas y
+                                    Salidas.</small>
+                                <div class="err" th:if="${#fields.hasErrors('stockActual')}" th:errors="*{stockActual}">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="field" data-f="minimo" th:classappend="${#fields.hasErrors('stockMinimo')} ? 'bad'">
+                            <label for="minimo">Stock mínimo</label>
+                            <input id="minimo" th:field="*{stockMinimo}" type="number" min="0" step="1">
+                            <small>Avisamos cuando baje de aquí.</small>
+                            <div class="err" th:if="${#fields.hasErrors('stockMinimo')}" th:errors="*{stockMinimo}">
+                            </div>
+                        </div>
+                        <div class="actions">
+                            <button class="btn" type="submit"
+                                th:text="${producto.id == null} ? 'Guardar producto' : 'Guardar cambios'">Guardar
+                                producto</button>
+                            <a class="btn ghost" th:href="@{/productos}">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+    <dialog id="confirmarSalir">
+        <p>¿Seguro que quieres cerrar sesión?</p>
+        <div class="actions">
+            <button class="btn ghost" id="cancelarSalir" type="button">Cancelar</button>
+            <a class="btn danger" th:href="@{/logout}">Cerrar sesión</a>
+        </div>
+    </dialog>
+    <script>
+        const dialogoSalir = document.getElementById('confirmarSalir');
+        document.getElementById('btnSalir').onclick = e => { e.preventDefault(); dialogoSalir.showModal(); };
+        document.getElementById('cancelarSalir').onclick = () => dialogoSalir.close();
+    </script>
 </body>
+
 </html>

@@ -6,14 +6,14 @@ package mx.edu.utez.inventarioEdD.estructuras;
  * se apilan todos los productos y se desapilan los últimos.
  */
 public class Pila<T> {
-    private Nodo<T> tope;   // nodo de arriba (el siguiente en salir)
-    private int tamano;     // cuántos elementos hay en la pila
+    private Nodo<T> tope; // nodo de arriba (el siguiente en salir)
+    private int tamano; // cuántos elementos hay en la pila
 
     // Pone un dato arriba de la pila
     public void apilar(T dato) {
         Nodo<T> nuevo = new Nodo<>(dato);
-        nuevo.siguiente = tope;   // el nuevo apunta al que era el tope
-        tope = nuevo;             // el nuevo pasa a ser el tope
+        nuevo.siguiente = tope; // el nuevo apunta al que era el tope
+        tope = nuevo; // el nuevo pasa a ser el tope
         tamano++;
     }
 

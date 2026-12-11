@@ -6,9 +6,9 @@ package mx.edu.utez.inventarioEdD.estructuras;
  * cada producto entra a la cola y luego se guarda en la base de datos.
  */
 public class Cola<T> {
-    private Nodo<T> inicio;   // primer nodo (el siguiente en salir)
-    private Nodo<T> fin;      // último nodo (el último en entrar)
-    private int tamano;       // cuántos elementos hay en la cola
+    private Nodo<T> inicio; // primer nodo (el siguiente en salir)
+    private Nodo<T> fin; // último nodo (el último en entrar)
+    private int tamano; // cuántos elementos hay en la cola
 
     // Agrega un dato al final de la cola
     public void encolar(T dato) {
@@ -36,7 +36,8 @@ public class Cola<T> {
         inicio = inicio.siguiente;
 
         // Si ya no quedan nodos, también se limpia el fin
-        if (inicio == null) fin = null;
+        if (inicio == null)
+            fin = null;
         tamano--;
 
         return dato;

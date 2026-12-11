@@ -1,54 +1,112 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Inventario</title>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/styles.css}" href="../static/styles.css"></head>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/styles.css}" href="../static/styles.css">
+</head>
+
 <body>
 
-<header>
-    <div class="bar">
-        <a class="brand" th:href="@{/}" href="#">Inventario</a>
-        <nav>
-            <a th:href="@{/}" href="#">Inicio</a>
-            <a class="on" th:href="@{/productos}" href="#">Productos</a>
-            <a th:href="@{/productos/nuevo}" href="#">Nuevo producto</a>
-        </nav>
-    </div>
-</header>
+    <header>
+        <div class="bar">
+            <a class="brand"
+                th:href="${session.usuario != null and session.usuario.rol == 'ADMIN'} ? @{/admin/cuentas} : @{/}"
+                th:text="${session.usuario != null and session.usuario.rol == 'ADMIN'} ? 'Administrador' : 'Dueño del inventario'"
+                href="#">Inventario</a>
+            <nav th:if="${session.usuario != null and session.usuario.rol == 'ADMIN'}">
+                <a th:href="@{/admin/cuentas}" href="#">Cuentas</a>
+            </nav>
+            <nav th:if="${session.usuario != null and session.usuario.rol == 'DUENO'}">
+                <a th:href="@{/}" href="#">Inicio</a>
+                <a class="on" th:href="@{/productos}" href="#">Productos</a>
+                <a th:href="@{/entradas}" href="#">Entradas</a>
+                <a th:href="@{/salidas}" href="#">Salidas</a>
+            </nav>
+            <nav th:if="${session.usuario != null}">
+                <span style="padding:8px 10px" th:text="${session.usuario.nombreCompleto}"></span>
+                <a id="btnSalir" style="color:var(--bad)" href="#">Cerrar sesión</a>
+            </nav>
+        </div>
+    </header>
 
-<main>
-    <a class="link back" th:href="@{/productos}">Volver a productos</a>
-    <div class="detail">
-        <div class="thumb" th:text="${p.inicial}"></div>
-        <div>
-            <span class="tag" th:classappend="${p.claseEstado}" th:text="${p.estadoStock}"></span>
-            <h1 th:text="${p.nombre}"></h1>
-            <p class="muted" th:text="${p.categoria} + ' · ' + ${p.codigoSku}"></p>
-            <p class="desc" th:text="${p.descripcion}" style="margin-top:14px"></p>
+    <main>
+        <a class="link back" th:href="@{/productos}">Volver a productos</a>
+        <div class="detail">
+            <div class="thumb" th:text="${p.inicial}"></div>
+            <div>
+                <span class="tag" th:classappend="${p.claseEstado}" th:text="${p.estadoStock}"></span>
+                <h1 th:text="${p.nombre}"></h1>
+                <p class="muted" th:text="${p.categoria} + ' · ' + ${p.codigoSku}"></p>
+                <p class="desc" th:text="${p.descripcion}" style="margin-top:14px"></p>
 
-            <dl class="facts">
-                <div><dt>Precio</dt><dd th:text="'$' + ${#numbers.formatDecimal(p.precio,1,'COMMA',2,'POINT')}"></dd></div>
-                <div><dt>Stock actual</dt><dd th:text="${p.stockActual}"></dd></div>
-                <div><dt>Stock mínimo</dt><dd th:text="${p.stockMinimo}"></dd></div>
-                <div><dt>Valor en inventario</dt><dd th:text="'$' + ${#numbers.formatDecimal(p.valorEnInventario,1,'COMMA',2,'POINT')}"></dd></div>
-                <div><dt>Fecha de registro</dt><dd th:text="${p.fechaRegistro}"></dd></div>
-            </dl>
+                <dl class="facts">
+                    <div>
+                        <dt>Precio</dt>
+                        <dd th:text="'$' + ${#numbers.formatDecimal(p.precio,1,'COMMA',2,'POINT')}"></dd>
+                    </div>
+                    <div>
+                        <dt>Stock actual</dt>
+                        <dd th:text="${p.stockActual}"></dd>
+                    </div>
+                    <div>
+                        <dt>Stock mínimo</dt>
+                        <dd th:text="${p.stockMinimo}"></dd>
+                    </div>
+                    <div>
+                        <dt>Valor en inventario</dt>
+                        <dd th:text="'$' + ${#numbers.formatDecimal(p.valorEnInventario,1,'COMMA',2,'POINT')}"></dd>
+                    </div>
+                    <div>
+                        <dt>Fecha de registro</dt>
+                        <dd th:text="${p.fechaRegistro}"></dd>
+                    </div>
+                </dl>
 
-            <div class="actions" style="margin-top:20px">
-                <a class="btn" th:href="@{/productos/{id}/editar(id=${p.id})}">Editar</a>
-                <form th:action="@{/productos/{id}/eliminar(id=${p.id})}" method="post"
-                      onsubmit="return confirm('¿Seguro que quieres eliminar este producto?')" style="display:inline">
-                    <button class="btn ghost" type="submit">Eliminar</button>
-                </form>
+                <div class="actions" style="margin-top:20px">
+                    <a class="btn" th:href="@{/productos/{id}/editar(id=${p.id})}">Editar</a>
+                    <form th:action="@{/productos/{id}/eliminar(id=${p.id})}" method="post" style="display:inline">
+                        <button class="btn ghost eliminar" type="button">Eliminar</button>
+                    </form>
+                </div>
             </div>
         </div>
-    </div>
-</main>
+    </main>
 
-
-
+    <dialog id="confirmar">
+        <p>¿Seguro que quieres eliminar este producto?</p>
+        <div class="actions">
+            <button class="btn ghost" id="cancelar" type="button">Cancelar</button>
+            <button class="btn danger" id="aceptar" type="button">Eliminar</button>
+        </div>
+    </dialog>
+    <script>
+        const dialogo = document.getElementById('confirmar');
+        let formulario;
+        document.querySelectorAll('.eliminar').forEach(boton => boton.onclick = () => {
+            formulario = boton.closest('form');
+            dialogo.showModal();
+        });
+        document.getElementById('cancelar').onclick = () => dialogo.close();
+        document.getElementById('aceptar').onclick = () => formulario.submit();
+    </script>
+    <dialog id="confirmarSalir">
+        <p>¿Seguro que quieres cerrar sesión?</p>
+        <div class="actions">
+            <button class="btn ghost" id="cancelarSalir" type="button">Cancelar</button>
+            <a class="btn danger" th:href="@{/logout}">Cerrar sesión</a>
+        </div>
+    </dialog>
+    <script>
+        const dialogoSalir = document.getElementById('confirmarSalir');
+        document.getElementById('btnSalir').onclick = e => { e.preventDefault(); dialogoSalir.showModal(); };
+        document.getElementById('cancelarSalir').onclick = () => dialogoSalir.close();
+    </script>
 </body>
+
 </html>

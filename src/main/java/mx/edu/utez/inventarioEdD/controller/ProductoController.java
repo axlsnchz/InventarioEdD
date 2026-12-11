@@ -74,6 +74,7 @@ public class ProductoController {
 
         m.addAttribute("productos", productos);
         m.addAttribute("total", productos.length);
+        m.addAttribute("sku", sku);
         return "productos";
     }
 

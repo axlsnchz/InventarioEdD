@@ -27,7 +27,7 @@ public class ProductoService {
         Inventario inventario = inventarios.get(usuarioId);
         if (inventario == null) {
             inventario = new Inventario();
-            inventario.cargar(repo.findByUsuarioId(usuarioId));
+            inventario.cargar(repo.findByUsuarioIdOrderByIdAsc(usuarioId));
             inventarios.put(usuarioId, inventario);
         }
         return inventario;
@@ -41,10 +41,9 @@ public class ProductoService {
 
     private void procesarCola() {
         while (!colaRegistro.isEmpty()) {
-            Producto p = colaRegistro.peek();
+            Producto p = colaRegistro.desencolar();
             Producto guardado = repo.save(p);
             inventarioDe(guardado.getUsuarioId()).agregar(guardado);
-            colaRegistro.desencolar();
         }
     }
 

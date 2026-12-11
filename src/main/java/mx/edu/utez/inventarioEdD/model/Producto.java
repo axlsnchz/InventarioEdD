@@ -4,7 +4,9 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 import java.time.LocalDate;
 
 @Entity
@@ -26,7 +28,7 @@ public class Producto {
 
     @NotBlank(message = "El nombre es obligatorio")
     @Size(min = 2, max = 120, message = "El nombre debe tener de 2 a 120 caracteres")
-    @Pattern(regexp = "^[\\p{L}0-9 .,-]*$", message = "El nombre solo puede tener letras, números, espacios y los símbolos . , -")
+    @Pattern(regexp = "^[\\p{L}0-9 .,()%&/'-]*$", message = "El nombre solo puede tener letras, números, espacios y los símbolos . , - ( ) % & / '")
     @Column(nullable = false, length = 120)
     private String nombre;
 
@@ -61,8 +63,14 @@ public class Producto {
     @Column(name = "fecha_registro", nullable = false)
     private LocalDate fechaRegistro;
 
-    @Column(name = "usuario_id")
+    @Column(name = "usuario_id", nullable = false)
     private Long usuarioId;
+
+    @ManyToOne
+    @JoinColumn(name = "usuario_id", insertable = false, updatable = false)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Usuario usuario;
 
     @PrePersist
     public void prePersist() {

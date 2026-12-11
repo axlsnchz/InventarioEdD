@@ -55,7 +55,7 @@
                         <tr th:each="c : ${cuentas}">
                             <td th:text="${c.nombreCompleto}">Nombre</td>
                             <td th:text="${c.email}">correo@ejemplo.com</td>
-                            <td><span class="tag ok" th:text="${c.rol}">ROL</span></td>
+                            <td><span class="tag" th:classappend="${c.rol == 'ADMIN'} ? 'ok' : 'low'" th:text="${c.rol == 'ADMIN'} ? 'Administrador' : 'Dueño del inventario'">Rol</span></td>
                             <td th:text="${c.fechaRegistro}">2026-01-01</td>
                         </tr>
                     </tbody>

@@ -6,7 +6,9 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.time.LocalDateTime;
 
@@ -24,6 +26,12 @@ public class Movimiento {
     @NotNull(message = "Selecciona un producto")
     @Column(name = "producto_id", nullable = false)
     private Long productoId;
+
+    @ManyToOne
+    @JoinColumn(name = "producto_id", insertable = false, updatable = false)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Producto producto;
 
     @Column(nullable = false, length = 10)
     private String tipo;
